@@ -10,3 +10,8 @@ facilitator/.mvstore/
 *.tsbuildinfo
 playwright-report/
 test-results/
+
+# Local Go workspace overrides (see README, Go variant)
+go/go.work
+go/go.work.sum
+go/bin/

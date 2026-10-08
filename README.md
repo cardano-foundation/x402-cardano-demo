@@ -52,6 +52,34 @@ All services start together. The server briefly waits for the facilitator during
 
 **Using a hosted facilitator instead.** Set `FACILITATOR_URL` in `server/.env` and start only the server and the frontend: `npm run dev -w server` and `npm run dev -w frontend`. (`npm run dev` always starts the bundled facilitator too, which needs `BLOCKFROST_PROJECT_ID`.)
 
+### Run the Go variant
+
+`go/` holds Go twins of the facilitator and the resource server, built on the [Go x402 SDK](https://github.com/x402-foundation/x402/tree/main/go/mechanisms/cardano). They listen on the same ports and read the same `facilitator/.env` and `server/.env`, so the frontend works unchanged.
+
+You need Go **1.24+**. Then run:
+
+```sh
+npm run dev:go
+```
+
+This builds `go/bin/facilitator` and `go/bin/server` and starts them with the frontend. Each Go service can also stand in for its TypeScript twin on its own; start it from the repository root, where it finds its `.env`.
+
+The Go SDK is consumed from the sibling checkout (`go/go.mod`: `replace … => ../../x402/go`), like the npm `file:` links during development. Until the main x402 checkout contains the Cardano Go code, point at a branch checkout with a local, gitignored `go/go.work`:
+
+```text
+go 1.24.0
+
+use .
+
+replace github.com/x402-foundation/x402/go/v2 => ../../x402/<checkout>/go
+```
+
+After the main checkout has the code, run `go mod tidy` in `go/` once.
+
+Not ported: the Sokosumi proxy. The Masumi tab's x402 purchase is forwarded to the agent as before.
+
+`go run ./cmd/smoke -env <file>` (in `go/`) pays `/api/message` once from a headless Go wallet. It reads `CLIENT_CARDANO_MNEMONIC` and `BLOCKFROST_PROJECT_ID` from the given env file, and never prints them. Use it as a live check before you test in the browser.
+
 ## Follow one payment
 
 A payment takes five steps, numbered as on the Transactions tab:

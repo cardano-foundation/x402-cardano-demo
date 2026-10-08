@@ -7,6 +7,8 @@
   "workspaces": ["facilitator", "server", "frontend"],
   "scripts": {
     "dev": "concurrently --kill-others --names facilitator,server,web \"npm run dev -w facilitator\" \"npm run dev -w server\" \"npm run dev -w frontend\"",
+    "build:go": "cd go && go build -o bin/facilitator ./facilitator && go build -o bin/server ./server",
+    "dev:go": "npm run build:go && concurrently --kill-others --names facilitator-go,server-go,web \"go/bin/facilitator\" \"go/bin/server\" \"npm run dev -w frontend\"",
     "typecheck": "npm run typecheck --workspaces && tsc -p tsconfig.tests.json",
     "build": "npm run build -w frontend",
     "test": "node --import tsx --test tests/*.test.ts",
