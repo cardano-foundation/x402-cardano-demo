@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import cors from "cors";
 import express from "express";
-import { x402ResourceServer, x402HTTPResourceServer, type FacilitatorClient, type HTTPTransportContext, type VerifyContext, type RoutesConfig } from "@x402/core/server";
+import { x402ResourceServer, x402HTTPResourceServer, type FacilitatorClient, type HTTPTransportContext, type PaywallProvider, type VerifyContext, type RoutesConfig } from "@x402/core/server";
 import { decodePaymentSignatureHeader } from "@x402/core/http";
 import { paymentMiddlewareFromHTTPServer } from "@x402/express";
 import { ExactCardanoScheme } from "@x402/cardano/exact/server";
@@ -16,7 +16,12 @@ export interface ResourceAppOptions {
   usdmAsset?: string;
   /** The Masumi tab's backend (server/src/masumi.ts). Omitted: no /masumi routes. */
   masumi?: MasumiOptions;
+  /** Browser paywall for /paywall/report (server/src/paywall.ts). Omitted: the route answers 404. */
+  paywall?: PaywallProvider;
 }
+
+const PAYWALL_PATH = "/paywall/report";
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /** Configure the seller without starting a listener or reading credentials. */
 export async function createResourceApp(options: ResourceAppOptions) {
@@ -107,6 +112,20 @@ export async function createResourceApp(options: ResourceAppOptions) {
     return handler;
   }
   await forLevel(l1Confirmations);
+  // The browser paywall route: ADA only, its confirmation level fixed at startup so
+  // a later POST /demo/config cannot change the terms between offer and payment.
+  let paywallGate: ReturnType<typeof paymentMiddlewareFromHTTPServer> | undefined;
+  if (options.paywall) {
+    const http = new x402HTTPResourceServer(server, { [`GET ${PAYWALL_PATH}`]: {
+      accepts: { scheme: "exact", network, payTo: options.payTo,
+        price: { amount: "2000000", asset: "lovelace" }, maxTimeoutSeconds: 600,
+        extra: { assetTransferMethod: "default", areFeesSponsored: false, confirmationPolicy: { l1Confirmations } } },
+      description: "2 tADA for the demo report (browser paywall)", mimeType: "text/html",
+      settlementFailedResponseBody: (_context: unknown, result: { errorReason?: string }) => ({ contentType: "application/json", body: { error: result.errorReason ?? "settlement_failed" } }),
+    } });
+    await http.initialize();
+    paywallGate = paymentMiddlewareFromHTTPServer(http, { appName: "x402 Cardano demo", testnet: true }, options.paywall, false);
+  }
   const app = express();
   // The payment gate and resource routes must recognize exactly the same URLs.
   app.enable("case sensitive routing");
@@ -119,7 +138,7 @@ export async function createResourceApp(options: ResourceAppOptions) {
   app.use(cors({ origin: true, allowedHeaders: ["Content-Type", "PAYMENT-SIGNATURE"], exposedHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"] }));
   app.use(express.json({ limit: "16kb" }));
   app.use((_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
-  const config = () => ({ l1Confirmations, facilitator: { l1Confirmations: range }, methods });
+  const config = () => ({ l1Confirmations, facilitator: { l1Confirmations: range }, methods, paywall: Boolean(paywallGate) });
   app.get("/health", (_req, res) => { res.json({ status: "ok", network }); });
   if (masumi) app.use("/masumi", agentRouter(masumi));
   app.get("/demo/config", (_req, res) => { res.json(config()); });
@@ -130,6 +149,29 @@ export async function createResourceApp(options: ResourceAppOptions) {
     l1Confirmations = req.body.l1Confirmations;
     res.json(config());
   });
+  app.use((req, res, next) => {
+    if (req.path !== PAYWALL_PATH || !paywallGate) return next();
+    if (req.method !== "GET") { res.set("Allow", "GET").status(405).end(); return; }
+    // Any query string, even one the parser drops (e.g. "?=1"), since core reads the raw URL.
+    if (req.originalUrl.includes("?")) { res.status(400).json({ error: "This route takes no query parameters." }); return; }
+    paywallGate(req, res, next);
+  });
+  if (paywallGate) {
+    app.get(PAYWALL_PATH, (req, res, next) => {
+      try {
+        const payment = decodePaymentSignatureHeader(req.get("PAYMENT-SIGNATURE")!);
+        const { txHash } = decodeCardanoTransaction(String(payment.payload.transaction));
+        // Static HTML: the paywall page swaps it in with innerHTML, so scripts would not run.
+        const body = payments.result(txHash, () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Demo report</title></head>
+<body style="font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem">
+<h1>Paid report</h1><p>Hello from x402 on Cardano! This page was paid for with 2 tADA through the browser paywall.</p>
+<p>Transaction: <code>${escapeHtml(txHash)}</code><br>Paid at: ${escapeHtml(new Date().toISOString())}</p></body></html>`);
+        res.type("html").send(body);
+      } catch (error) { next(error); }
+    });
+  } else {
+    app.get(PAYWALL_PATH, (_req, res) => { res.status(404).json({ error: "Browser paywall not enabled. Run npm run paywall:local and restart the server." }); });
+  }
   app.use((req, res, next) => {
     if (!methods.some(method => method.path === req.path)) return next();
     // Express otherwise invokes GET handlers implicitly for HEAD requests.

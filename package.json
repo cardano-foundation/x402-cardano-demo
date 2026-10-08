@@ -11,7 +11,8 @@
     "build": "npm run build -w frontend",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:browser": "playwright test",
-    "verify:docs": "sh docs/x402/verify-docs.sh"
+    "verify:docs": "sh docs/x402/verify-docs.sh",
+    "paywall:local": "sh scripts/use-local-paywall.sh"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

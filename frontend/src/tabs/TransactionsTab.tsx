@@ -30,6 +30,8 @@ interface DemoConfig {
   l1Confirmations: number;
   facilitator: { l1Confirmations: ConfirmationRange };
   methods: DemoMethod[];
+  /** The server has the browser paywall preview at /paywall/report. */
+  paywall?: boolean;
 }
 
 interface UncertainPayment {
@@ -243,6 +245,11 @@ export function TransactionsTab({ wallet, onBusyChange }: { wallet: WalletState;
           uncertainMessage={uncertain?.message}
           uncertainTransaction={uncertain?.transaction}
         />
+        {config?.paywall && (
+          <p className="control-panel__hint control-panel__hint--muted">
+            Preview: pay without this app on the server's own <a href={`${SERVER_URL}/paywall/report`}>browser paywall page</a>.
+          </p>
+        )}
       </aside>
 
       <section className="dash__col dash__main dash__main--split" aria-label="Protocol run">
