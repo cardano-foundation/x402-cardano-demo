@@ -1,0 +1,29 @@
+# The Java variant of facilitator/. Run from the repository root (npm run dev:java):
+# it reads the same facilitator/.env as the TS facilitator. Real environment variables win.
+spring:
+  config:
+    import: "optional:file:./facilitator/.env[.properties]"
+  main:
+    banner-mode: off
+
+server:
+  address: 127.0.0.1
+  port: ${PORT:4022}
+
+x402:
+  # This process serves no paid routes: no resource server.
+  enabled: false
+  facilitator-server:
+    enabled: true
+    # The demo serves /verify, /settle, /supported and /health itself (DemoFacilitatorController),
+    # so it can add the expiry guard and keep the TS demo's response bodies.
+    expose-http: false
+    cardano:
+      # accept-mempool: set by FacilitatorEnvironmentCheck from ACCEPT_MEMPOOL (exactly "true").
+      # Bounded wait per /settle call; FacilitatorEnvironmentCheck validates the value.
+      confirmation-timeout: ${CONFIRMATION_TIMEOUT_MS:75000}ms
+      networks:
+        - network: "cardano:preprod"
+          blockfrost:
+            project-id: ${BLOCKFROST_PROJECT_ID:}
+            base-url: ${BLOCKFROST_BASE_URL:https://cardano-preprod.blockfrost.io/api/v0}

@@ -52,6 +52,44 @@ All services start together. The server briefly waits for the facilitator during
 
 **Using a hosted facilitator instead.** Set `FACILITATOR_URL` in `server/.env` and start only the server and the frontend: `npm run dev -w server` and `npm run dev -w frontend`. (`npm run dev` always starts the bundled facilitator too, which needs `BLOCKFROST_PROJECT_ID`.)
 
+## Run the Java variant
+
+The same page can run against the Java x402 SDK. A Spring Boot facilitator replaces the TS facilitator on port 4022, and a Spring Boot resource server replaces the TS server on port 4021. The frontend and the Masumi agent are unchanged, and both variants read the same `facilitator/.env` and `server/.env`.
+
+You need JDK 17+ and Maven 3.9. The Java SDK is not published yet, so install it from a sibling checkout of [x402](https://github.com/x402-foundation/x402) that contains `java/`:
+
+```sh
+(cd ../x402/java && mvn -B install -DskipTests)
+npm run dev:java
+```
+
+`dev:java` builds the jars in `java/`, then starts the facilitator, the server and the frontend. The Java variant omits the Sokosumi proxy: the Masumi tab reports Sokosumi as unavailable, and `SOKOSUMI_*` is ignored.
+
+The Java services read the `.env` files with Spring, which keeps a comment after a value, and surrounding quotes, as part of the value. Put comments on their own line and leave values unquoted. For example:
+
+```sh
+# my preprod receiving address
+SERVER_CARDANO_ADDRESS=addr_test1…
+```
+
+If you raise the facilitator's `CONFIRMATION_TIMEOUT_MS`, set `FACILITATOR_TIMEOUT_MS` in `server/.env` to at least that value plus 45000.
+
+Read the Java code in the order a request travels:
+
+1. [java/server/src/main/resources/application.yml](java/server/src/main/resources/application.yml): the facilitator, the receiving account and the two paid routes.
+2. [controller/MessageController.java](java/server/src/main/java/demo/server/controller/MessageController.java): ordinary Spring controller methods, where `@X402Payment` names the offer.
+3. [config/PriceConfig.java](java/server/src/main/java/demo/server/config/PriceConfig.java): each price carries the request's confirmation level.
+4. [payment/PaymentBinding.java](java/server/src/main/java/demo/server/payment/PaymentBinding.java): one transaction per application operation, so the page can check a pending payment again.
+5. The page's settings and the Masumi tab: [controller/DemoConfigController.java](java/server/src/main/java/demo/server/controller/DemoConfigController.java), [settings/DemoSettings.java](java/server/src/main/java/demo/server/settings/DemoSettings.java) and [controller/MasumiController.java](java/server/src/main/java/demo/server/controller/MasumiController.java).
+6. [DemoFacilitatorController.java](java/facilitator/src/main/java/demo/facilitator/DemoFacilitatorController.java) and [SettleGuard.java](java/facilitator/src/main/java/demo/facilitator/SettleGuard.java): verify and settle over HTTP, with the expiry guard.
+
+Two behaviours differ from the TS stack:
+
+- **Facilitator timeout or unreachable facilitator:** the Java server answers `502` without a receipt, where the TS server sends a receipt with an empty transaction. The page treats both as "check the same payment again".
+- **Timeout warning:** at startup the Java SDK warns that the worst case takes longer than a client's 240-second timeout: a verify plus two settle calls, each bounded by the facilitator timeout. The TS server has the same bound; it just doesn't log it.
+
+`cd java && mvn -B verify` runs the Java tests. `java -jar java/smoke/target/smoke.jar [env-file]` pays `/api/message` once from the command line. It reads `CLIENT_CARDANO_MNEMONIC` and `BLOCKFROST_PROJECT_ID` from the env file (default `../x402/e2e/.env`).
+
 ## Follow one payment
 
 A payment takes five steps, numbered as on the Transactions tab:

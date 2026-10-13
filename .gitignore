@@ -10,3 +10,4 @@ facilitator/.mvstore/
 *.tsbuildinfo
 playwright-report/
 test-results/
+java/**/target/

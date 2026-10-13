@@ -1,0 +1,37 @@
+# The Java variant of server/. Run from the repository root (npm run dev:java): it reads the
+# same server/.env as the TS server. Real environment variables win. Keep .env comments on their
+# own line and values unquoted: Spring keeps both as part of the value.
+spring:
+  config:
+    import: "optional:file:./server/.env[.properties]"
+  main:
+    banner-mode: off
+
+server:
+  address: 127.0.0.1
+  port: ${PORT:4021}
+
+x402:
+  facilitators:
+    - url: ${FACILITATOR_URL:http://localhost:4022}
+      # Above the facilitator's confirmation wait (CONFIRMATION_TIMEOUT_MS, default 75 s) + 45 s.
+      timeout: ${FACILITATOR_TIMEOUT_MS:120000}ms
+      verify-timeout: ${FACILITATOR_TIMEOUT_MS:120000}ms
+
+  accounts:
+    preprod:                                  # where the demo gets paid
+      network: "cardano:preprod"
+      pay-to: "${SERVER_CARDANO_ADDRESS}"
+
+  routes:
+    message:                                  # @X402Payment("message") on GET /api/message
+      description: "2 tADA payment for a demo message"
+      mime-type: application/json
+      accepts:
+        # adaPrice (config/PriceConfig) adds the request's confirmation level to the offer.
+        - { account: preprod, price-ref: adaPrice, max-timeout-seconds: 600 }
+    message-usdm:                             # @X402Payment("message-usdm") on GET /api/message-usdm
+      description: "0.10 tUSDM payment for a demo message"
+      mime-type: application/json
+      accepts:
+        - { account: preprod, price-ref: usdmPrice, max-timeout-seconds: 600 }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>demo</groupId>
+    <artifactId>x402-cardano-demo-java</artifactId>
+    <version>0.1.0</version>
+  </parent>
+  <artifactId>smoke</artifactId>
+  <name>x402 Cardano demo: headless smoke buyer</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.x402</groupId>
+      <artifactId>x402-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.x402</groupId>
+      <artifactId>x402-mechanism-cardano</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>smoke</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>demo.smoke.SmokeClient</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

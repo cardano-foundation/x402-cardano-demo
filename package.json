@@ -7,6 +7,8 @@
   "workspaces": ["facilitator", "server", "frontend"],
   "scripts": {
     "dev": "concurrently --kill-others --names facilitator,server,web \"npm run dev -w facilitator\" \"npm run dev -w server\" \"npm run dev -w frontend\"",
+    "build:java": "mvn -B -q -f java/pom.xml package -DskipTests",
+    "dev:java": "npm run build:java && concurrently --kill-others --names facilitator,server,web \"java -jar java/facilitator/target/facilitator.jar\" \"java -jar java/server/target/server.jar\" \"npm run dev -w frontend\"",
     "typecheck": "npm run typecheck --workspaces && tsc -p tsconfig.tests.json",
     "build": "npm run build -w frontend",
     "test": "node --import tsx --test tests/*.test.ts",
