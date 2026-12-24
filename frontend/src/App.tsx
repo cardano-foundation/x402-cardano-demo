@@ -13,7 +13,7 @@ const TABS: TabInfo<TabId>[] = [
 
 const fromHash = (): TabId => (window.location.hash === "#masumi" ? "masumi" : "transactions");
 const BLOCKFROST = {
-  baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
+  baseUrl: import.meta.env.VITE_BLOCKFROST_BASE_URL || "https://cardano-preprod.blockfrost-m1.dmtr.host/api/v0",
   projectId: import.meta.env.VITE_BLOCKFROST_PROJECT_ID as string,
 };
 /** Writes the tab into the URL without adding a history entry. */

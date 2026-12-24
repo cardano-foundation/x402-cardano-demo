@@ -164,7 +164,7 @@ From the repository root, with Node 22+:
 npm run dev
 ```
 
-Set `BLOCKFROST_PROJECT_ID` in the facilitator, your own `SERVER_CARDANO_ADDRESS` in the server, and `VITE_BLOCKFROST_PROJECT_ID` in the frontend. Both provider IDs must select preprod. The Vite value is public to the browser; use a dedicated demo project. Setup preserves existing `.env` files. All dependencies install from the root lockfile using `npm ci`.
+Set `BLOCKFROST_PROJECT_ID` in the facilitator, your own `SERVER_CARDANO_ADDRESS` in the server, and `VITE_BLOCKFROST_PROJECT_ID` in the frontend. Both are keys of a Blockfrost port on preprod. The Vite value is public to the browser; use a dedicated demo project. Setup preserves existing `.env` files. All dependencies install from the root lockfile using `npm ci`.
 
 The UI loads `GET /demo/config` before enabling payment. That response contains the supported methods, confirmation range and default. `POST /demo/config` changes only `l1Confirmations`. The default route is `GET /api/message`; Advanced exposes the token route.
 

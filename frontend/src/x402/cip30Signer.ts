@@ -37,7 +37,7 @@ export async function liveUtxos(utxos: readonly UTxO.UTxO[], provider: Blockfros
 }
 
 export async function createCip30Signer(walletApi: unknown, provider: Blockfrost): Promise<ClientCardanoSigner> {
-  if (!provider.projectId?.trim()) throw new Error("Set VITE_BLOCKFROST_PROJECT_ID to a preprod project ID and restart the frontend.");
+  if (!provider.projectId?.trim()) throw new Error("Set VITE_BLOCKFROST_PROJECT_ID to a preprod provider key and restart the frontend.");
   const api = walletApi as Cip30WalletApi;
   async function checkNetwork() {
     if (await api.getNetworkId() !== 0) throw new Error("Switch your wallet to Cardano preprod before paying.");

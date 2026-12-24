@@ -40,7 +40,7 @@ Everything here runs on **preprod** with test tokens. The escrow contract, regis
 | | Why |
 |---|---|
 | Node.js 22+ | Runs the agent and its scripts (and the main demo) |
-| A [Blockfrost](https://blockfrost.io) **preprod** project id | Chain reads and transaction submission |
+| The key of a Blockfrost port on **preprod** from [Demeter](https://demeter.run) | Chain reads and transaction submission |
 | A **seller wallet** (24-word mnemonic) with ~20 tADA | Registers the agent, signs escrow transactions, receives payments |
 | A **public HTTPS URL** for the agent | The Masumi registry checks it; Sokosumi calls it |
 | For the Masumi agent tab (x402): a **buyer** browser wallet (Eternl, Lace, …) on preprod, not the seller's | Pays for jobs. Registered offer: about 3 tADA plus 1 Masumi tUSDM. tADA offer: about 7 tADA. The amounts are approximate and include fees and the refundable deposit |
@@ -54,7 +54,7 @@ Use a fresh wallet for the seller. Its mnemonic sits in a plain `.env` file.
 ### First-run checklist
 
 - [ ] Main demo set up once (`./setup.sh`, `server/.env`, `frontend/.env`); see [../README.md](../README.md)
-- [ ] `masumi/.env`: Blockfrost id, a fresh `SELLER_MNEMONIC`, a stable `AGENT_PUBLIC_URL`, final `AGENT_*` listing fields
+- [ ] `masumi/.env`: provider key, a fresh `SELLER_MNEMONIC`, a stable `AGENT_PUBLIC_URL`, final `AGENT_*` listing fields
 - [ ] Seller address funded with about 20 tADA
 - [ ] Tunnel running to `localhost:8787`
 - [ ] `npm run register` done, and `MASUMI_AGENT_IDENTIFIER` pasted into `.env`
@@ -76,7 +76,7 @@ Fill in `.env`:
 
 | Variable | Value |
 |---|---|
-| `BLOCKFROST_PROJECT_ID` | Your preprod project id |
+| `BLOCKFROST_PROJECT_ID` | Your port's key |
 | `SELLER_MNEMONIC` | The seller wallet's 24 words |
 | `AGENT_PUBLIC_URL` | The public URL from step 2, without a trailing slash |
 | `PRICE_TUSDM_UNITS` | Price in tUSDM base units. The default `1000000` is 1 tUSDM |

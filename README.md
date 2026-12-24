@@ -17,7 +17,7 @@ It uses the official npm releases of [`@x402/cardano`](https://www.npmjs.com/pac
 You need:
 
 - Node **22+**;
-- a [Blockfrost](https://blockfrost.io) project created for the network **Cardano preprod** (its ID starts with `preprod`);
+- a free [Demeter](https://demeter.run) project with a **Blockfrost** port on **Cardano preprod**; you need the port's key;
 - a CIP-30 browser wallet such as [Eternl](https://eternl.io) or [Lace](https://www.lace.io), switched to the **Preprod** network;
 - test ADA in that wallet from the [Cardano faucet](https://docs.cardano.org/cardano-testnets/tools/faucet/) (choose Preprod Testnet).
 
@@ -29,9 +29,11 @@ This runs `npm ci` at the repository root and creates missing `.env` files witho
 
 | File | Value |
 |---|---|
-| `facilitator/.env` | `BLOCKFROST_PROJECT_ID`: your preprod project ID |
+| `facilitator/.env` | `BLOCKFROST_PROJECT_ID`: your port's key |
 | `server/.env` | `SERVER_CARDANO_ADDRESS`: your preprod receiving address; replace the example address. A second account in your own wallet works well: you can watch the 2 tADA arrive |
-| `frontend/.env` | `VITE_BLOCKFROST_PROJECT_ID`: your preprod project ID |
+| `frontend/.env` | `VITE_BLOCKFROST_PROJECT_ID`: your port's key |
+
+The demo reads the chain through the Blockfrost API, which Demeter serves. To use another provider with the same API, set `BLOCKFROST_BASE_URL` and `VITE_BLOCKFROST_BASE_URL`. Koios does not work here: the facilitator needs transaction lookups that `@x402/cardano` has for the Blockfrost API only.
 
 The frontend key is visible in the browser. Use a project dedicated to this testnet demo. The facilitator needs a provider key but no funded wallet or mnemonic. Vite reads `frontend/.env` only when it starts, so restart after editing it.
 
@@ -145,7 +147,7 @@ The browser checks require Chromium installed for Playwright (`npx playwright in
 - **`npm run dev` exits at once:** read the first error. The facilitator needs `BLOCKFROST_PROJECT_ID`; the server needs an `addr_test1…` `SERVER_CARDANO_ADDRESS`. One failing service stops the others.
 - **No payment options:** check the facilitator and server logs, then use the configuration retry button. An external `FACILITATOR_URL` must advertise x402 v2 `exact` on `cardano:preprod`.
 - **No live preprod inputs:** switch the wallet to preprod, fund it, and let its UTxO cache refresh. `addr_test1` alone also matches preview.
-- **Blockfrost 402/429:** the provider project has hit a quota or rate limit. Provider failures stop signing; retry after resolving the provider error.
+- **Provider 402/429:** the provider project has hit a quota or rate limit. Provider failures stop signing; retry after resolving the provider error.
 - **Pending or unknown payment:** keep the page open while automatic checks run; step 05 finishes by itself once the payment confirms. If checks pause, check the same payment. Provider errors appear alongside the pending status when available. A Blockfrost transaction lookup returns “unknown” before inclusion; it is not proof of rejection. Do not start another payment to resolve an uncertain result.
 - **Provider evaluation/submission failure:** the official adapter uses Blockfrost’s transaction evaluation endpoint even for ordinary payments. Check provider availability and the facilitator log. Some published adapter errors omit the underlying Blockfrost response body; an ambiguous submission failure must be checked until confirmation or explicit expiry.
 - **Rejected payment:** the UI reads the protocol error headers; the server logs verification and settlement reasons. Check those before changing the configuration.
