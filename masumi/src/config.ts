@@ -13,9 +13,9 @@ const optional = (name: string, fallback: string) => process.env[name]?.trim() |
 /** The agent's display name in the registry and on Sokosumi. */
 const agentName = () => optional("AGENT_NAME", "x402 Masumi demo agent");
 
-/** Blockfrost preprod settings; the project id is read lazily. */
+/** Preprod provider with the Blockfrost API; the key is read lazily. */
 export const blockfrost = {
-  baseUrl: optional("BLOCKFROST_BASE_URL", "https://cardano-preprod.blockfrost.io/api/v0"),
+  baseUrl: optional("BLOCKFROST_BASE_URL", "https://cardano-preprod.blockfrost-m1.dmtr.host/api/v0"),
   get projectId() { return required("BLOCKFROST_PROJECT_ID"); },
 };
 

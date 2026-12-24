@@ -8,7 +8,7 @@ import { confirmExpiry } from "./settlement.js";
 
 const network = "cardano:preprod";
 const projectId = process.env.BLOCKFROST_PROJECT_ID?.trim();
-if (!projectId) throw new Error("Set BLOCKFROST_PROJECT_ID in facilitator/.env to a preprod project ID.");
+if (!projectId) throw new Error("Set BLOCKFROST_PROJECT_ID in facilitator/.env to a preprod provider key.");
 const confirmationTimeoutMs = Number(process.env.CONFIRMATION_TIMEOUT_MS ?? 75_000);
 if (!Number.isInteger(confirmationTimeoutMs) || confirmationTimeoutMs < 1_000 || confirmationTimeoutMs > 600_000) {
   throw new Error("CONFIRMATION_TIMEOUT_MS must be an integer from 1000 to 600000.");
@@ -17,7 +17,7 @@ const acceptMempool = process.env.ACCEPT_MEMPOOL === "true";
 const signer = toFacilitatorCardanoSigner({
   network,
   provider: { blockfrost: {
-    baseUrl: process.env.BLOCKFROST_BASE_URL || "https://cardano-preprod.blockfrost.io/api/v0",
+    baseUrl: process.env.BLOCKFROST_BASE_URL || "https://cardano-preprod.blockfrost-m1.dmtr.host/api/v0",
     projectId,
   } },
   // Return after broadcast; the scheme handles its own bounded confirmation wait.
